@@ -1,0 +1,13 @@
+{
+  "name": "kahawa-house-an-artisan-coffee-house-in--0a5a",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack app for: Kahawa House — an artisan coffee house in Karen, Nairobi. The app has two parts. (1) Menu items: each has a name, a short description, a price in KSh, and a cat",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "pg": "^8.12.0"
+  }
+}
