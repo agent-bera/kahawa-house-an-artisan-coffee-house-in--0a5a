@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kahawa House · Artisan Coffee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #faf6f0; color: #2c1810; line-height: 1.5; }
+    h1, h2, h3, .hero-tagline { font-family: 'Playfair Display', serif; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+
+    /* colours */
+    :root {
+      --espresso: #3e2723;
+      --cream: #f5f0e6;
+      --gold: #c7a951;
+      --warm: #8d6e4c;
+      --bg: #faf6f0;
+      --card: #ffffff;
+      --badge-placed: #bcaaa4;
+      --badge-brewing: #f9a825;
+      --badge-ready: #43a047;
+      --badge-collected: #78909c;
+    }
+
+    /* status indicator */
+    #api-status { display: inline-block; padding: 4px 14px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.3px; background: #ccc; color: #333; margin-left: 12px; }
+    #api-status.online { background: #2e7d32; color: #fff; }
+    #api-status.offline { background: #b71c1c; color: #fff; }
+
+    /* header */
+    header { background: var(--espresso); color: var(--cream); padding: 14px 0; }
+    header .container { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .logo { font-family: 'Playfair Display', serif; font-size: 1.7rem; font-weight: 600; letter-spacing: 0.5px; }
+    .logo span { color: var(--gold); }
+
+    /* hero */
+    .hero { background: linear-gradient(135deg, #4e342e 0%, #3e2723 100%); color: var(--cream); padding: 60px 20px 48px; text-align: center; }
+    .hero h1 { font-size: 3rem; font-weight: 600; }
+    .hero .tagline { font-size: 1.4rem; font-style: italic; color: var(--gold); margin-top: 8px; }
+    .hero-sub { margin-top: 14px; font-weight: 300; opacity: 0.85; }
+
+    /* sections */
+    section { margin: 40px 0; }
+    .section-title { font-size: 2rem; font-weight: 600; border-left: 6px solid var(--gold); padding-left: 16px; margin-bottom: 24px; color: var(--espresso); }
+
+    /* menu grid */
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 24px; }
+    .menu-card { background: var(--card); border-radius: 20px; padding: 18px 20px 20px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); border: 1px solid #e8ddd0; transition: 0.2s; }
+    .menu-card:hover { box-shadow: 0 8px 24px rgba(62,39,35,0.08); }
+    .menu-card h3 { font-size: 1.3rem; color: var(--espresso); }
+    .menu-card .category { display: inline-block; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; background: var(--cream); color: var(--warm); padding: 4px 12px; border-radius: 30px; margin: 6px 0 8px; }
+    .menu-card p { font-size: 0.95rem; color: #5d4a3c; margin-bottom: 10px; }
+    .menu-card .price { font-weight: 600; font-size: 1.3rem; color: var(--espresso); }
+    .menu-card .price small { font-size: 0.8rem; font-weight: 400; color: var(--warm); }
+
+    /* form */
+    .form-card { background: var(--card); border-radius: 24px; padding: 28px 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); border: 1px solid #e8ddd0; max-width: 640px; margin: 0 auto; }
+    .form-card input, .form-card select, .form-card textarea { width: 100%; padding: 12px 16px; border: 1.5px solid #ddd2c4; border-radius: 14px; font-family: 'Inter', sans-serif; font-size: 0.95rem; background: #fcfaf7; transition: 0.2s; }
+    .form-card input:focus, .form-card select:focus, .form-card textarea:focus { border-color: var(--gold); outline: none; box-shadow: 0 0 0 3px rgba(199,169,81,0.2); }
+    .form-card label { font-weight: 500; font-size: 0.9rem; margin-bottom: 4px; display: block; color: var(--espresso); }
+    .form-row { margin-bottom: 18px; }
+    .btn { background: var(--espresso); color: var(--cream); border: none; padding: 12px 32px; border-radius: 40px; font-weight: 600; font-size: 1rem; cursor: pointer; transition: 0.2s; }
+    .btn:hover { background: #5a3d34; transform: translateY(-1px); }
+    .btn:active { transform: scale(0.96); }
+    .msg { margin-top: 12px; padding: 10px 16px; border-radius: 40px; font-size: 0.9rem; background: #e8f5e9; color: #1e5f1e; display: none; }
+    .msg.error { background: #ffebee; color: #b71c1c; display: block; }
+    .msg.success { background: #e8f5e9; color: #1e5f1e; display: block; }
+
+    /* orders board */
+    .orders-board { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; }
+    .order-card { background: var(--card); border-radius: 20px; padding: 16px 20px 18px; min-width: 220px; flex: 1 0 200px; border-left: 4px solid var(--gold); box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+    .order-card h4 { font-size: 1.1rem; color: var(--espresso); }
+    .order-card .phone { font-size: 0.8rem; color: var(--warm); }
+    .order-items { font-size: 0.9rem; margin: 6px 0 8px; color: #3e2723; }
+    .order-total { font-weight: 600; color: var(--espresso); }
+    .badge { display: inline-block; padding: 4px 14px; border-radius: 30px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-left: 8px; }
+    .badge.placed { background: var(--badge-placed); color: #fff; }
+    .badge.brewing { background: var(--badge-brewing); color: #1e1e1e; }
+    .badge.ready { background: var(--badge-ready); color: #fff; }
+    .badge.collected { background: var(--badge-collected); color: #fff; }
+
+    /* responsive */@media (max-width: 600px) {
+        .orders-board { flex-direction: column; align-items: center; }
+        .order-card { min-width: 100%; }
+        .container { padding: 12px; }
+        h1 { font-size: 1.6rem; }
+        .form-row { flex-direction: column; gap: 8px; }
+        .msg { font-size: 0.8rem; padding: 8px 12px; }
+        .badge { font-size: 0.65rem; padding: 3px 10px; }
+    }
+</style>
+</head>
+<body>
+    <div class="container">
+        <h1>☕ Brew & Co.</h1>
+        <p class="sub">Order Management</p>
+
+        <div class="form-card">
+            <h3>New Order</h3>
+            <div class="form-row">
+                <input type="text" id="customerName" placeholder="Customer Name" required>
+                <input type="tel" id="phone" placeholder="Phone Number" required>
+            </div>
+            <div class="form-row">
+                <input type="text" id="items" placeholder="Items (e.g. Latte, Muffin)" required>
+                <input type="number" id="total" placeholder="Total ($)" min="0" step="0.01" required>
+            </div>
+            <button class="btn" onclick="placeOrder()">Place Order</button>
+            <div class="msg" id="msgBox"></div>
+        </div>
+
+        <div class="orders-board" id="ordersBoard"></div>
+    </div>
+
+    <script>
+        // Load orders from localStorage or initialize empty array
+        let orders = JSON.parse(localStorage.getItem('coffeeOrders')) || [];
+        let nextId = orders.length ? Math.max(...orders.map(o => o.id)) + 1 : 1;
+
+        function renderOrders() {
+            const board = document.getElementById('ordersBoard');
+            board.innerHTML = '';
+            orders.forEach(order => {
+                const card = document.createElement('div');
+                card.className = 'order-card';
+                const badgeClass = order.status === 'placed' ? 'placed' :
+                                   order.status === 'brewing' ? 'brewing' :
+                                   order.status === 'ready' ? 'ready' : 'collected';
+                card.innerHTML = `
+                    <h4>${order.name} <span class="badge ${badgeClass}">${order.status}</span></h4>
+                    <div class="phone">📞 ${order.phone}</div>
+                    <div class="order-items">${order.items}</div>
+                    <div class="order-total">$${order.total.toFixed(2)}</div>
+                    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+                        ${order.status === 'placed' ? `<button class="btnbtn-sm" onclick="updateOrder(${order.id},'brewing')">Brewing</button>` : ''}
+                        ${order.status === 'brewing' ? `<button class="btn btn-sm" onclick="updateOrder(${order.id},'ready')">Ready</button>` : ''}
+                        ${order.status === 'ready' ? `<button class="btn btn-sm" onclick="updateOrder(${order.id},'collected')">Collected</button>` : ''}
+                        ${order.status === 'placed' ? `<button class="btn btn-sm btn-danger" onclick="deleteOrder(${order.id})">Delete</button>` : ''}
+                    </div>
+                `;
+                board.appendChild(card);
+            });
+        }
+
+        function placeOrder() {
+            const name = document.getElementById('name').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const items = document.getElementById('items').value.trim();
+            const total = parseFloat(document.getElementById('total').value);
+            if (!name || !phone || !items || isNaN(total)) {
+                document.getElementById('msgBox').textContent = 'Please fill in all fields correctly.';
+                return;
+            }
+            const newOrder = { id: nextId++, name, phone, items, total, status: 'placed' };
+            orders.push(newOrder);
+            localStorage.setItem('coffeeOrders', JSON.stringify(orders));
+            document.getElementById('name').value = '';
+            document.getElementById('phone').value = '';
+            document.getElementById('items').value = '';
+            document.getElementById('total').value = '';
+            document.getElementById('msgBox').textContent = 'Order placed successfully!';
+            renderOrders();
+        }
+
+        function updateOrder(id, newStatus) {
+            const order = orders.find(o => o.id === id);
+            if (order) {
+                order.status = newStatus;
+                localStorage.setItem('coffeeOrders', JSON.stringify(orders));
+                renderOrders();
+            }
+        }
+
+        function deleteOrder(id) {
+            orders = orders.filter(o => o.id !== id);
+            localStorage.setItem('coffeeOrders', JSON.stringify(orders));
+            renderOrders();
+        }
+
+        renderOrders();
+    </script>
+</body>
+</html>
